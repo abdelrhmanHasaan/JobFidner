@@ -40,12 +40,15 @@ async def db_session() -> AsyncGenerator[AsyncSession, None]:
         await conn.run_sync(Base.metadata.drop_all)
 
 
+from app.middleware.rate_limiter import limiter
+
 @pytest_asyncio.fixture
 async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
     """
     Async test client that overrides the DB dependency with the test session.
     """
     app = create_app()
+    limiter._storage.reset()
 
     async def _override_get_db():
         yield db_session
@@ -70,7 +73,7 @@ async def test_user(db_session: AsyncSession) -> User:
         consent_llm_processing=True,
     )
     db_session.add(user)
-    await db_session.flush()
+    await db_session.commit()
     return user
 
 

@@ -102,7 +102,7 @@ async def draft(
         idempotency_key=idempotency_key,
     )
     db.add(gen_file)
-    await db.flush()
+    await db.commit()
 
     return EmailDraftResponse(
         draft=EmailDraft(**draft_result),

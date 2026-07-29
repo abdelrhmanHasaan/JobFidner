@@ -48,7 +48,7 @@ async def start_chat(
         cv_data_json="{}"
     )
     db.add(new_cv)
-    await db.flush()
+    await db.commit()
 
     # Create the chat session
     session = ChatSession(
