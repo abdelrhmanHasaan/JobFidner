@@ -1,8 +1,85 @@
 # JobFinder — AI Career Assistant
 
-JobFinder is an intelligent career acceleration platform that helps users analyze their CVs against job descriptions, tailor applications, and streamline the job application process using AI.
+> **Your personal AI-powered career coach** — upload your CV, get matched to real jobs, tailor your resume in one click, draft cold emails, and even build a CV from scratch through a chat interview. All local, all free.
 
-## 🚀 Tech Stack
+---
+
+## 🎯 What Can JobFinder Do?
+
+### 1. 📄 AI CV Parser & Extractor
+Upload your existing CV (PDF or DOCX) and the AI automatically extracts **structured data** from it:
+- Full name, contact info, location
+- Professional headline and summary
+- Work experience (role, company, duration, bullets)
+- Education history (degree, institution, year)
+- Skills, certifications, and languages
+
+The AI then asks you **smart clarifying questions** to fill in any gaps (e.g., job type preference, salary expectations, desired location).
+
+### 2. 🔍 Intelligent Job Search & AI Scoring
+Search for real jobs from **Adzuna** (a global job board with millions of listings) and the AI automatically:
+- Extracts the best keywords from your CV if you don't specify any
+- Searches across any location with optional remote-only filter
+- **Scores every job 0–100** against your CV with an explanation of the match
+- Highlights missing keywords you'd need to improve your score
+- Results are **cached for 15 minutes** — no redundant API calls
+
+### 3. 🎨 One-Click Tailored CV Generator
+Pick any job from your search results, click **"AI Tailor"**, and get a **professionally formatted `.docx` CV** that is:
+- Rewritten to highlight skills relevant to that specific job
+- Formatted to match the structure of your uploaded CV (or a clean default)
+- Ready to download instantly
+- Idempotent — the same job+CV combo always returns the same cached file
+
+### 4. ✉️ AI Email Drafter
+For any job in your search results, get a **personalised cold-outreach email** drafted:
+- Subject line, full email body, and a recipient hint
+- Tailored to the specific job title, company, and your CV background
+- Copy-paste or open with mailto — **the app never sends email on your behalf**
+- Results are cached per job+CV combo (idempotent)
+
+### 5. 💬 AI Chat CV Creator (Build from Scratch)
+Don't have a CV? Start a **conversational AI interview** with the Career Counselor agent:
+- The AI asks one question at a time — job target, experience, education, skills
+- Saves structured CV data in the background using **tool calling** (invisible to you)
+- You can stop at any time and the partially-built CV is saved
+- Once done, use all the other features (job search, tailor, email) on your AI-built CV
+
+### 6. 🔐 Secure JWT Authentication
+- Register / login with email + password
+- Tokens stored as **HttpOnly cookies** (not in localStorage — XSS-safe)
+- Automatic token refresh via refresh token cookie
+- JWT expiry: access tokens (24h), refresh tokens (30 days)
+- **RBAC** — admin role for the metrics dashboard
+
+### 7. 📊 Admin Metrics Dashboard
+Admin users can access `/admin` to see:
+- Total users, CVs, and job searches in the system
+- Today's LLM token usage (input / output / total)
+- Real-time circuit breaker status (LLM provider, Adzuna API)
+
+### 8. 🛡️ GDPR Compliance
+- **Data export** — download all your data (CVs, searches, generated files) as JSON
+- **Account deletion** — permanently wipe your account and all associated data in one click
+
+---
+
+## 🖥️ Frontend Pages
+
+| Route | Page | Description |
+|-------|------|-------------|
+| `/login` | Login | Email/password login form |
+| `/register` | Register | Account creation with consent checkbox |
+| `/dashboard` | Dashboard | Overview of your CVs and recent job searches |
+| `/cv/upload` | Upload CV | Drag-and-drop PDF/DOCX upload with extraction preview |
+| `/cv/:id/clarify` | Clarify CV | Answer AI follow-up questions to refine your CV |
+| `/cv/create` | Chat Creator | Conversational AI interview to build CV from scratch |
+| `/cv/:id/search` | Job Search | Search and score jobs against a specific CV |
+| `/jobs/search` | Job Search | Search across all your CVs |
+| `/admin` | Admin | Token usage metrics, circuit breaker status |
+
+---
+
 
 - **Frontend:** React (Vite), TypeScript, Tailwind CSS v3, shadcn/ui, TanStack Query
 - **Backend:** Python (FastAPI), SQLAlchemy (Async), SQLite (auto-created), Celery
