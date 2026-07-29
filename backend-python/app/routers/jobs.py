@@ -95,7 +95,7 @@ async def search(
         results_json=json.dumps(scored, default=str),
     )
     db.add(search_record)
-    await db.flush()
+    await db.commit()
 
     return JobSearchResponse(jobs=[ScoredJob(**j) for j in scored])
 

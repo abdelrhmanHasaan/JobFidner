@@ -139,7 +139,7 @@ async def test_job_search_wrong_user_cv(client, auth_headers, db_session):
         consent_llm_processing=True,
     )
     db_session.add(other_user)
-    await db_session.flush()
+    await db_session.commit()
     other_token = create_access_token(other_user.id)
     other_headers = {"Authorization": f"Bearer {other_token}"}
 

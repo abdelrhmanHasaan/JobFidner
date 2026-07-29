@@ -20,7 +20,7 @@ async def _make_admin(db_session: AsyncSession) -> dict:
         role="admin",
     )
     db_session.add(admin)
-    await db_session.flush()
+    await db_session.commit()
     token = create_access_token(admin.id)
     return {"Authorization": f"Bearer {token}"}
 

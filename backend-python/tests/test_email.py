@@ -189,7 +189,7 @@ async def test_draft_email_wrong_user_cv(client, auth_headers, db_session):
         consent_llm_processing=True,
     )
     db_session.add(other_user)
-    await db_session.flush()
+    await db_session.commit()
     other_headers = {"Authorization": f"Bearer {create_access_token(other_user.id)}"}
 
     with patch("app.routers.email.check_token_budget", new_callable=AsyncMock):
