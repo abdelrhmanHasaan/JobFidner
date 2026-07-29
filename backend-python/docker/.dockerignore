@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+*.db
+*.db-journal
+*.db-wal
+.env
+.git/
+.gitignore
+tests/
+docker/
+BACKEND_DOCS.md
+BACKEND_CODE_EXPLANATION.md
+README.md

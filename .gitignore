@@ -1,0 +1,27 @@
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/generated/*
+!backend/generated/.gitkeep
+node_modules/
+dist/
+.env
+
+# Database files (auto-created on first run)
+*.db
+*.db-journal
+*.db-wal
+
+# Celery filesystem broker (auto-created)
+celery_broker/
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Backend uploads & generated
+backend-python/uploads/*
+!backend-python/uploads/.gitkeep
+backend-python/generated/*
+!backend-python/generated/.gitkeep
