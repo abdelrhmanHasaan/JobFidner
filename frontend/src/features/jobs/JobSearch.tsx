@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, memo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { api } from '@/lib/api';
@@ -195,7 +195,9 @@ export default function JobSearch() {
   );
 }
 
-function JobCard({ job, cvId }: { job: any, cvId: string }) {
+// ⚡ Bolt: Wrapped in React.memo to prevent unnecessary re-renders of expensive JobCard components
+// (which include SVG score visualizers) when typing in the search form inputs.
+const JobCard = memo(function JobCard({ job, cvId }: { job: any, cvId: string }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   // Score visualization: Teal if >80, Orange if >60, Red otherwise
@@ -293,4 +295,4 @@ function JobCard({ job, cvId }: { job: any, cvId: string }) {
       />
     </>
   );
-}
+});
