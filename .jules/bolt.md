@@ -1,0 +1,1 @@
+## 2025-05-18 - React.memo Optimization\n**Learning:** Added React.memo to the JobCard component to avoid re-renders when parent input state updates.\n**Action:** Remember to check for missing memoization for expensive computations or components inside large lists.
