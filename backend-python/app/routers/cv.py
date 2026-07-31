@@ -51,12 +51,14 @@ async def list_cvs(
     db: AsyncSession = Depends(get_db),
 ):
     """Get all CVs for the current user."""
+    # OPTIMIZATION: Select only required columns instead of the entire CV model.
+    # This prevents loading large JSON strings (cv_data_json, template_json, raw_text) into memory.
     result = await db.execute(
-        select(CV)
+        select(CV.id, CV.original_filename, CV.created_at)
         .where(CV.user_id == user.id)
         .order_by(CV.created_at.desc())
     )
-    cvs = result.scalars().all()
+    cvs = result.all()
     return [
         {
             "id": cv.id,
