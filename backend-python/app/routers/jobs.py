@@ -12,6 +12,7 @@ import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
+from sqlalchemy.orm import defer
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.dependencies import get_current_user
@@ -107,6 +108,7 @@ async def get_recent_searches(
     """Get the 5 most recent job searches for the current user."""
     result = await db.execute(
         select(JobSearch)
+        .options(defer(JobSearch.results_json))
         .where(JobSearch.user_id == user.id)
         .order_by(JobSearch.created_at.desc())
         .limit(5)

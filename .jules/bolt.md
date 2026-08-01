@@ -1,0 +1,3 @@
+## 2025-08-01 - [Deferred Loading with Async SQLAlchemy]
+**Learning:** When using SQLAlchemy `defer()` to optimize large column loading in queries mapped to Pydantic responses, it can cause endpoint crashes (`MissingGreenletException`) if the field is still requested (even indirectly by Pydantic default serialization) because the implicit lazy-load happens in a synchronous context after the async query completes.
+**Action:** When using `defer()` with async SQLAlchemy sessions, ensure the deferred column is explicitly excluded from Pydantic response models so that lazy loading is not inadvertently triggered, or avoid deferring it on endpoints that actually need the data.
