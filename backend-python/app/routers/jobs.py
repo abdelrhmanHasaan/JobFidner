@@ -43,8 +43,11 @@ async def search(
     await check_token_budget(user.id, db)
 
     # Get CV data
-    result = await db.execute(select(CV).where(CV.id == body.cv_id))
-    cv_record = result.scalar_one_or_none()
+    # Bolt: Project only needed columns to avoid loading raw_text, template_json etc.
+    result = await db.execute(
+        select(CV.user_id, CV.cv_data_json).where(CV.id == body.cv_id)
+    )
+    cv_record = result.one_or_none()
     if not cv_record:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -105,13 +108,20 @@ async def get_recent_searches(
     db: AsyncSession = Depends(get_db),
 ):
     """Get the 5 most recent job searches for the current user."""
+    # Bolt: Project only needed columns to avoid loading heavy JSON blobs
     result = await db.execute(
-        select(JobSearch)
+        select(
+            JobSearch.id,
+            JobSearch.cv_id,
+            JobSearch.keywords,
+            JobSearch.location,
+            JobSearch.created_at
+        )
         .where(JobSearch.user_id == user.id)
         .order_by(JobSearch.created_at.desc())
         .limit(5)
     )
-    searches = result.scalars().all()
+    searches = result.all()
     
     # Don't return the heavy results_json payload for the list view
     return [
