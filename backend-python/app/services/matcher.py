@@ -11,7 +11,7 @@ import logging
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.services.llm_router import TokenBudgetExceeded, ask_for_json
+from app.services.llm_router import ask_for_json
 from app.utils.prompt_guard import sanitise_for_prompt
 
 logger = logging.getLogger(__name__)
@@ -46,9 +46,7 @@ async def score_jobs(
             "title": j["title"],
             "company": j["company"],
             "location": j["location"],
-            "description": sanitise_for_prompt(
-                (j.get("description") or "")[:700]
-            ),
+            "description": sanitise_for_prompt((j.get("description") or "")[:700]),
         }
         for j in jobs
     ]
@@ -59,9 +57,7 @@ async def score_jobs(
         "Score each job."
     )
 
-    result = await ask_for_json(
-        SYSTEM_PROMPT, user_prompt, max_tokens=3000, user_id=user_id, db=db
-    )
+    result = await ask_for_json(SYSTEM_PROMPT, user_prompt, max_tokens=3000, user_id=user_id, db=db)
     scores = result.get("results", [])
     score_map = {str(s["jobId"]): s for s in scores}
 
@@ -77,5 +73,5 @@ async def score_jobs(
             }
         )
 
-    scored_jobs.sort(key=lambda x: (x.get("matchScore") or -1), reverse=True)
+    scored_jobs.sort(key=lambda x: x.get("matchScore") or -1, reverse=True)
     return scored_jobs

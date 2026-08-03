@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-import asyncio
 import time
 
 import pytest
 
 from app.utils.resilience import CircuitBreaker, retry_with_backoff
 
-
 # ── Retry with Backoff ────────────────────────────────────────────────────
+
 
 @pytest.mark.asyncio
 async def test_retry_success_on_first_try():
@@ -98,6 +97,7 @@ async def test_retry_zero_retries():
 
 
 # ── Circuit Breaker ───────────────────────────────────────────────────────
+
 
 def test_circuit_starts_closed():
     cb = CircuitBreaker("test-cb", failure_threshold=3, recovery_timeout=10)

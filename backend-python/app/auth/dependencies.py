@@ -26,7 +26,10 @@ def _get_token(request: Request, bearer_token: str | None = Depends(oauth2_schem
     if not token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail={"code": "AUTH_TOKEN_MISSING", "message": "Not authenticated. Missing HttpOnly cookie."},
+            detail={
+                "code": "AUTH_TOKEN_MISSING",
+                "message": "Not authenticated. Missing HttpOnly cookie.",
+            },
         )
     return token
 
@@ -48,7 +51,10 @@ async def get_current_user(
     except JWTError:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail={"code": "AUTH_TOKEN_EXPIRED", "message": "Session expired. Please log in again."},
+            detail={
+                "code": "AUTH_TOKEN_EXPIRED",
+                "message": "Session expired. Please log in again.",
+            },
         )
 
     result = await db.execute(select(User).where(User.id == user_id))
@@ -64,11 +70,16 @@ async def get_current_user(
 
 def require_role(allowed_roles: list[str]):
     """Returns a dependency that checks if the current user has an allowed role."""
+
     async def role_checker(user: User = Depends(get_current_user)) -> User:
         if user.role not in allowed_roles:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail={"code": "AUTH_INSUFFICIENT_PERMISSIONS", "message": f"Requires one of: {allowed_roles}"},
+                detail={
+                    "code": "AUTH_INSUFFICIENT_PERMISSIONS",
+                    "message": f"Requires one of: {allowed_roles}",
+                },
             )
         return user
+
     return role_checker

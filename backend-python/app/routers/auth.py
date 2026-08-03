@@ -4,9 +4,8 @@ Auth router — registration, login, profile, GDPR data export & deletion.
 
 from __future__ import annotations
 
-import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import delete, select
@@ -75,14 +74,17 @@ async def register(
     if result.scalar_one_or_none():
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail={"code": "AUTH_EMAIL_EXISTS", "message": "An account with this email already exists."},
+            detail={
+                "code": "AUTH_EMAIL_EXISTS",
+                "message": "An account with this email already exists.",
+            },
         )
 
     user = User(
         email=body.email,
         hashed_password=hash_password(body.password),
         consent_llm_processing=body.consent_llm_processing,
-        consent_given_at=datetime.now(timezone.utc) if body.consent_llm_processing else None,
+        consent_given_at=datetime.now(UTC) if body.consent_llm_processing else None,
     )
     db.add(user)
     await db.flush()
@@ -113,7 +115,7 @@ async def login(
             detail={"code": "AUTH_INVALID_CREDENTIALS", "message": "Invalid email or password."},
         )
 
-    user.last_active = datetime.now(timezone.utc)
+    user.last_active = datetime.now(UTC)
     await db.flush()
 
     access_token = create_access_token(user.id)
@@ -149,13 +151,18 @@ async def refresh(request: Request, response: Response, db: AsyncSession = Depen
     except Exception:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail={"code": "AUTH_TOKEN_EXPIRED", "message": "Refresh token is invalid or expired."},
+            detail={
+                "code": "AUTH_TOKEN_EXPIRED",
+                "message": "Refresh token is invalid or expired.",
+            },
         )
 
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()
     if not user:
-        raise HTTPException(status_code=404, detail={"code": "AUTH_USER_NOT_FOUND", "message": "User not found."})
+        raise HTTPException(
+            status_code=404, detail={"code": "AUTH_USER_NOT_FOUND", "message": "User not found."}
+        )
 
     new_access = create_access_token(user_id)
     new_refresh = create_refresh_token(user_id)
@@ -183,13 +190,27 @@ async def data_export(
     db: AsyncSession = Depends(get_db),
 ):
     """GDPR data export — returns all data associated with the user."""
-    from app.models.cv import CV
-    from app.models.job_search import JobSearch
-    from app.models.generated_file import GeneratedFile
 
-    cvs = (await db.execute(select(CV).where(CV.user_id == user.id))).scalars().all()
-    searches = (await db.execute(select(JobSearch).where(JobSearch.user_id == user.id))).scalars().all()
-    files = (await db.execute(select(GeneratedFile).where(GeneratedFile.user_id == user.id))).scalars().all()
+    # ⚡ Bolt Optimization: Use explicit projection to avoid loading heavy text columns into memory for export
+    cvs = (
+        await db.execute(
+            select(CV.id, CV.original_filename, CV.created_at).where(CV.user_id == user.id)
+        )
+    ).all()
+    searches = (
+        await db.execute(
+            select(
+                JobSearch.id, JobSearch.keywords, JobSearch.location, JobSearch.created_at
+            ).where(JobSearch.user_id == user.id)
+        )
+    ).all()
+    files = (
+        await db.execute(
+            select(GeneratedFile.id, GeneratedFile.file_type, GeneratedFile.created_at).where(
+                GeneratedFile.user_id == user.id
+            )
+        )
+    ).all()
 
     return {
         "user": {
@@ -202,12 +223,16 @@ async def data_export(
             for cv in cvs
         ],
         "job_searches": [
-            {"id": s.id, "keywords": s.keywords, "location": s.location, "created_at": str(s.created_at)}
+            {
+                "id": s.id,
+                "keywords": s.keywords,
+                "location": s.location,
+                "created_at": str(s.created_at),
+            }
             for s in searches
         ],
         "generated_files": [
-            {"id": f.id, "type": f.file_type, "created_at": str(f.created_at)}
-            for f in files
+            {"id": f.id, "type": f.file_type, "created_at": str(f.created_at)} for f in files
         ],
     }
 
