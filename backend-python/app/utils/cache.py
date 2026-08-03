@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-from typing import Any, Optional
+from typing import Any
 
 from cachetools import TTLCache
 
@@ -39,6 +39,7 @@ async def _get_redis():
         return None
     try:
         import redis.asyncio as aioredis
+
         _redis_client = aioredis.from_url(settings.redis_url, decode_responses=True)
         await _redis_client.ping()
         logger.info("Redis cache connected at %s", settings.redis_url)
@@ -51,13 +52,14 @@ async def _get_redis():
 
 # ── Public API ─────────────────────────────────────────────────────────────
 
+
 def make_cache_key(*parts: str) -> str:
     """Create a deterministic cache key from arbitrary string parts."""
     raw = "|".join(str(p) for p in parts)
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
-async def cache_get(key: str) -> Optional[Any]:
+async def cache_get(key: str) -> Any | None:
     """Get a value from the cache (Redis first, then memory fallback)."""
     r = await _get_redis()
     if r is not None:

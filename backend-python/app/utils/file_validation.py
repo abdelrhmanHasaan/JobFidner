@@ -30,6 +30,7 @@ MAGIC_SIGNATURES = {
 
 # ── Public API ─────────────────────────────────────────────────────────────
 
+
 async def validate_upload(file: UploadFile) -> bytes:
     """
     Validate and read an uploaded file. Returns the raw bytes.
@@ -78,7 +79,7 @@ async def validate_upload(file: UploadFile) -> bytes:
 
     # 3. Magic-byte check
     expected_magic = MAGIC_SIGNATURES.get(ext)
-    if expected_magic and not content[:len(expected_magic)].startswith(expected_magic):
+    if expected_magic and not content[: len(expected_magic)].startswith(expected_magic):
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail={

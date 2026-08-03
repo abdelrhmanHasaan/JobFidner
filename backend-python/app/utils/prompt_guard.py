@@ -19,9 +19,14 @@ _INJECTION_PATTERNS = [
     # Explicit instruction overrides
     re.compile(r"ignore\s+(?:all\s+)?(?:previous|above|prior)\s+instructions?", re.IGNORECASE),
     re.compile(r"disregard\s+(?:all\s+)?(?:previous|above|prior)\s+instructions?", re.IGNORECASE),
-    re.compile(r"forget\s+(?:all\s+)?(?:previous|above|prior)\s+(?:instructions?|context)", re.IGNORECASE),
+    re.compile(
+        r"forget\s+(?:all\s+)?(?:previous|above|prior)\s+(?:instructions?|context)", re.IGNORECASE
+    ),
     # Prompt leak / extraction attempts
-    re.compile(r"(?:show|reveal|display|print|output)\s+(?:your\s+)?(?:system\s+)?(?:prompt|instructions?)", re.IGNORECASE),
+    re.compile(
+        r"(?:show|reveal|display|print|output)\s+(?:your\s+)?(?:system\s+)?(?:prompt|instructions?)",
+        re.IGNORECASE,
+    ),
     re.compile(r"what\s+(?:are|were)\s+your\s+(?:system\s+)?instructions?", re.IGNORECASE),
 ]
 

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
-
 # ── Nested structures (match the Claude extraction output) ─────────────
+
 
 class Experience(BaseModel):
     title: str
@@ -30,6 +30,7 @@ class ClarifyingQuestion(BaseModel):
 
 class CvData(BaseModel):
     """Structured CV data produced by Claude extraction."""
+
     fullName: str | None = None
     email: str | None = None
     phone: str | None = None
@@ -46,6 +47,7 @@ class CvData(BaseModel):
 
 class TemplateDescriptor(BaseModel):
     """Lightweight template descriptor detected from DOCX."""
+
     hasTemplate: bool = False
     sections: list[dict] = []
     reason: str = ""
@@ -53,28 +55,32 @@ class TemplateDescriptor(BaseModel):
 
 # ── Requests ───────────────────────────────────────────────────────────
 
+
 class ClarifyRequest(BaseModel):
     """Submit answers to clarifying questions."""
+
     cv_id: str
-    answers: dict[str, str] = Field(
-        ..., description="Mapping of question ID → answer text"
-    )
+    answers: dict[str, str] = Field(..., description="Mapping of question ID → answer text")
 
 
 class CvEditRequest(BaseModel):
     """Manual edits to extracted CV data."""
+
     cvData: CvData
 
 
 class TailorRequest(BaseModel):
     """Request a tailored CV for a specific job."""
+
     jobId: str
 
 
 # ── Responses ──────────────────────────────────────────────────────────
 
+
 class CvUploadResponse(BaseModel):
     """Returned after a successful CV upload + extraction."""
+
     cv_id: str
     cvData: CvData
     template: TemplateDescriptor
@@ -83,11 +89,13 @@ class CvUploadResponse(BaseModel):
 
 class CvClarifyResponse(BaseModel):
     """Returned after clarifying answers are merged."""
+
     cvData: CvData
 
 
 class CvGetResponse(BaseModel):
     """Returned when fetching existing CV data."""
+
     cvData: CvData
     template: TemplateDescriptor
     clarifyingQuestions: list[ClarifyingQuestion] = []
@@ -95,5 +103,6 @@ class CvGetResponse(BaseModel):
 
 class TailorResponse(BaseModel):
     """Returned after generating a tailored CV."""
+
     filename: str
     downloadUrl: str

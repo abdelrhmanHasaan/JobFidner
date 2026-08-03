@@ -13,10 +13,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.dependencies import require_role
 from app.database import get_db
-from app.models.token_usage import TokenUsage
-from app.models.user import User
 from app.models.cv import CV
 from app.models.job_search import JobSearch
+from app.models.token_usage import TokenUsage
+from app.models.user import User
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/admin", tags=["admin"])
@@ -64,7 +64,11 @@ async def get_metrics(
             "total": row[2] or 0,
         },
         "circuit_breakers": {
-            "anthropic": __import__("app.utils.resilience", fromlist=["anthropic_breaker"]).anthropic_breaker.state,
-            "adzuna": __import__("app.utils.resilience", fromlist=["adzuna_breaker"]).adzuna_breaker.state,
+            "anthropic": __import__(
+                "app.utils.resilience", fromlist=["anthropic_breaker"]
+            ).anthropic_breaker.state,
+            "adzuna": __import__(
+                "app.utils.resilience", fromlist=["adzuna_breaker"]
+            ).adzuna_breaker.state,
         },
     }

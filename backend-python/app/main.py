@@ -21,7 +21,7 @@ from app.middleware.error_handler import register_exception_handlers
 from app.middleware.logging_middleware import LoggingMiddleware, configure_logging
 from app.middleware.rate_limiter import limiter
 from app.middleware.request_id import RequestIdMiddleware
-from app.routers import auth, cv, jobs, email, health, admin, chat
+from app.routers import admin, auth, chat, cv, email, health, jobs
 from app.services.cv_generator import GENERATED_DIR
 
 settings = get_settings()
@@ -29,6 +29,7 @@ logger = logging.getLogger(__name__)
 
 
 # ── Lifespan ───────────────────────────────────────────────────────────────
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -40,12 +41,14 @@ async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
         # Import all models so they register with Base.metadata
         import app.models  # noqa: F401
+
         await conn.run_sync(Base.metadata.create_all)
 
     # Sentry (optional)
     if settings.sentry_dsn:
         try:
             import sentry_sdk
+
             sentry_sdk.init(dsn=settings.sentry_dsn, traces_sample_rate=0.1)
             logger.info("Sentry initialized")
         except ImportError:
@@ -57,6 +60,7 @@ async def lifespan(app: FastAPI):
 
 
 # ── App factory ────────────────────────────────────────────────────────────
+
 
 def create_app() -> FastAPI:
     app = FastAPI(
@@ -102,6 +106,7 @@ def create_app() -> FastAPI:
     @app.get("/", tags=["root"], include_in_schema=False)
     async def root():
         from fastapi.responses import RedirectResponse
+
         return RedirectResponse(url="/docs")
 
     # ── File download endpoint ────────────────────────────────────────
@@ -130,5 +135,3 @@ def create_app() -> FastAPI:
 # ── Module-level app instance (used by uvicorn) ───────────────────────────
 
 app = create_app()
-
-

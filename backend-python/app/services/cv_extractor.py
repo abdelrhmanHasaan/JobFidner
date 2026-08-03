@@ -7,12 +7,11 @@ Direct port of backend/services/cvExtractor.js with prompt-injection guards.
 
 from __future__ import annotations
 
-import json
 import logging
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.services.llm_router import TokenBudgetExceeded, ask_for_json
+from app.services.llm_router import ask_for_json
 from app.utils.prompt_guard import wrap_user_data
 
 logger = logging.getLogger(__name__)
@@ -75,6 +74,4 @@ async def extract_cv_data(
         "Extract the structured JSON per the schema."
     )
 
-    return await ask_for_json(
-        SYSTEM_PROMPT, user_prompt, max_tokens=3000, user_id=user_id, db=db
-    )
+    return await ask_for_json(SYSTEM_PROMPT, user_prompt, max_tokens=3000, user_id=user_id, db=db)

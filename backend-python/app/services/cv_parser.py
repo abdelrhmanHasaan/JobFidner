@@ -42,6 +42,7 @@ async def parse_cv_file(content: bytes, filename: str) -> dict:
 
 # ── PDF ────────────────────────────────────────────────────────────────────
 
+
 def _parse_pdf(content: bytes) -> dict:
     """Extract text from PDF. No reusable template is possible for PDFs."""
     with pdfplumber.open(io.BytesIO(content)) as pdf:
@@ -62,6 +63,7 @@ def _parse_pdf(content: bytes) -> dict:
 
 
 # ── DOCX ───────────────────────────────────────────────────────────────────
+
 
 def _parse_docx(content: bytes) -> dict:
     """Extract text and detect section headings from DOCX."""
@@ -96,9 +98,7 @@ def _detect_template_from_html(html: str) -> dict:
     in document order to use as the section skeleton for tailored CV generation.
     """
     heading_matches = re.findall(r"<h([12])>(.*?)</h\1>", html, re.IGNORECASE)
-    bold_matches = re.findall(
-        r"<p><strong>([^<]{2,40})</strong></p>", html, re.IGNORECASE
-    )
+    bold_matches = re.findall(r"<p><strong>([^<]{2,40})</strong></p>", html, re.IGNORECASE)
 
     sections: list[dict] = []
     seen: set[str] = set()

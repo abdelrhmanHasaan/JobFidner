@@ -695,6 +695,7 @@ Every protected route includes `user: User = Depends(get_current_user)`:
 from app.auth.dependencies import get_current_user
 from app.models.user import User
 
+
 @router.get("/my-endpoint")
 async def my_endpoint(user: User = Depends(get_current_user)):
     # user is guaranteed to be authenticated
@@ -711,12 +712,13 @@ def require_role(role: str):
         if user.role != role:
             raise HTTPException(403)
         return user
+
     return check
+
 
 # Usage:
 @router.get("/admin-only")
-async def admin_only(user: User = Depends(require_role("admin"))):
-    ...
+async def admin_only(user: User = Depends(require_role("admin"))): ...
 ```
 
 ---
@@ -812,6 +814,7 @@ surfaces immediately.
 ```python
 # In app/tasks/my_task.py
 from app.tasks.celery_app import celery_app
+
 
 @celery_app.task(bind=True, max_retries=3)
 def my_background_task(self, arg1, arg2):
@@ -962,7 +965,8 @@ async def test_my_endpoint(client, auth_headers, db_session):
     ...
 
     # Act
-    resp = await client.post("/api/my/endpoint",
+    resp = await client.post(
+        "/api/my/endpoint",
         json={"key": "value"},
         headers=auth_headers,
     )
@@ -979,9 +983,9 @@ Claude and Adzuna calls are mocked in tests to avoid real API calls:
 ```python
 from unittest.mock import AsyncMock, patch
 
+
 @patch("app.services.claude_client.ask_for_json", new_callable=AsyncMock, return_value={...})
-async def test_with_mocked_claude(mock_claude, client, auth_headers):
-    ...
+async def test_with_mocked_claude(mock_claude, client, auth_headers): ...
 ```
 
 ---
@@ -1069,8 +1073,7 @@ psql -U jobfinder jobfinder < backup_20260728.sql
        body: MySchema,
        user: User = Depends(get_current_user),
        db: AsyncSession = Depends(get_db),
-   ):
-       ...
+   ): ...
    ```
 4. If it's a new router file, register it in `app/main.py`:
    ```python

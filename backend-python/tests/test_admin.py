@@ -8,8 +8,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth.security import create_access_token, hash_password
 from app.models.user import User
 
-
 # ── Helpers ───────────────────────────────────────────────────────────────
+
 
 async def _make_admin(db_session: AsyncSession) -> dict:
     """Create an admin user and return auth headers."""
@@ -26,6 +26,7 @@ async def _make_admin(db_session: AsyncSession) -> dict:
 
 
 # ── Access Control ────────────────────────────────────────────────────────
+
 
 @pytest.mark.asyncio
 async def test_admin_metrics_as_admin(client, db_session):
@@ -50,6 +51,7 @@ async def test_admin_metrics_no_auth(client):
 
 
 # ── Metrics Structure ─────────────────────────────────────────────────────
+
 
 @pytest.mark.asyncio
 async def test_admin_metrics_structure(client, db_session):
