@@ -21,8 +21,8 @@ from app.models.cv import CV
 from app.models.job_search import JobSearch
 from app.models.user import User
 from app.schemas.jobs import JobSearchRequest, JobSearchResponse, ScoredJob
-from app.services.llm_router import check_token_budget
 from app.services.job_search import search_jobs
+from app.services.llm_router import check_token_budget
 from app.services.matcher import score_jobs
 from app.utils.cache import cache_get, cache_set, make_cache_key
 
@@ -66,7 +66,9 @@ async def search(
         keywords = " ".join(p for p in parts if p)
 
     location = body.location or (cv_data.get("preferences") or {}).get("location")
-    remote_only = body.remoteOnly or ((cv_data.get("preferences") or {}).get("remote") == "Remote only")
+    remote_only = body.remoteOnly or (
+        (cv_data.get("preferences") or {}).get("remote") == "Remote only"
+    )
 
     # Check cache for identical query
     cache_key = make_cache_key(keywords, location or "", str(remote_only), body.cv_id)
@@ -99,28 +101,36 @@ async def search(
 
     return JobSearchResponse(jobs=[ScoredJob(**j) for j in scored])
 
+
 @router.get("/searches")
 async def get_recent_searches(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Get the 5 most recent job searches for the current user."""
+    # Optimization: project only required columns instead of loading the full JobSearch model
+    # which avoids fetching heavy TEXT columns (results_json)
     result = await db.execute(
-        select(JobSearch)
+        select(
+            JobSearch.id,
+            JobSearch.cv_id,
+            JobSearch.keywords,
+            JobSearch.location,
+            JobSearch.created_at,
+        )
         .where(JobSearch.user_id == user.id)
         .order_by(JobSearch.created_at.desc())
         .limit(5)
     )
-    searches = result.scalars().all()
-    
-    # Don't return the heavy results_json payload for the list view
+    searches = result.all()
+
     return [
         {
             "id": s.id,
             "cv_id": s.cv_id,
             "keywords": s.keywords,
             "location": s.location,
-            "created_at": s.created_at
+            "created_at": s.created_at,
         }
         for s in searches
     ]
