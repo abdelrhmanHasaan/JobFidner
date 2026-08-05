@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 
 class JobSearchRequest(BaseModel):
     """Payload for POST /api/jobs/search."""
+
     cv_id: str
     location: str | None = None
     remoteOnly: bool = False
@@ -15,6 +16,7 @@ class JobSearchRequest(BaseModel):
 
 class ScoredJob(BaseModel):
     """A single job listing enriched with match scores."""
+
     id: str
     title: str
     company: str
@@ -32,6 +34,7 @@ class ScoredJob(BaseModel):
 
 class JobSearchResponse(BaseModel):
     """Returned after searching + scoring jobs."""
+
     jobs: list[ScoredJob]
     attribution: str = Field(
         default="Powered by Adzuna",

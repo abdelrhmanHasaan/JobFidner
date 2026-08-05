@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 import io
-import pytest
-from unittest.mock import AsyncMock
 
+import pytest
 from fastapi import HTTPException, UploadFile
 
 from app.utils.file_validation import validate_upload

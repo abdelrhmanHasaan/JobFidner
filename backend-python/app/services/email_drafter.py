@@ -11,7 +11,6 @@ import logging
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.services.llm_router import ask_for_text
 from app.utils.prompt_guard import sanitise_for_prompt
 
 logger = logging.getLogger(__name__)
@@ -48,6 +47,4 @@ async def draft_email(
         "Draft a short application email from the candidate to the hiring team."
     )
 
-    return await ask_for_json(
-        SYSTEM_PROMPT, user_prompt, max_tokens=800, user_id=user_id, db=db
-    )
+    return await ask_for_json(SYSTEM_PROMPT, user_prompt, max_tokens=800, user_id=user_id, db=db)

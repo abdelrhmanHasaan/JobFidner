@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import get_settings
 from app.database import get_db
 from app.schemas.common import HealthCheck
-from app.utils.resilience import anthropic_breaker, adzuna_breaker
+from app.utils.resilience import adzuna_breaker, anthropic_breaker
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -41,6 +41,7 @@ async def health_check(db: AsyncSession = Depends(get_db)):
     if settings.redis_url:
         try:
             import redis.asyncio as aioredis
+
             r = aioredis.from_url(settings.redis_url)
             await r.ping()
             await r.aclose()

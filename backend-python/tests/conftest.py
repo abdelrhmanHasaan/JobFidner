@@ -4,17 +4,15 @@ Shared test fixtures — test DB, test client, mock services, auth helpers.
 
 from __future__ import annotations
 
-import asyncio
-from typing import AsyncGenerator
+from collections.abc import AsyncGenerator
 
-import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
+from app.auth.security import create_access_token, hash_password
 from app.database import Base, get_db
 from app.main import create_app
-from app.auth.security import create_access_token, hash_password
 from app.models.user import User
 
 # ── In-memory test database ───────────────────────────────────────────────
@@ -22,9 +20,7 @@ from app.models.user import User
 TEST_DB_URL = "sqlite+aiosqlite:///:memory:"
 
 test_engine = create_async_engine(TEST_DB_URL, echo=False)
-test_session_factory = async_sessionmaker(
-    test_engine, class_=AsyncSession, expire_on_commit=False
-)
+test_session_factory = async_sessionmaker(test_engine, class_=AsyncSession, expire_on_commit=False)
 
 
 @pytest_asyncio.fixture
@@ -41,6 +37,7 @@ async def db_session() -> AsyncGenerator[AsyncSession, None]:
 
 
 from app.middleware.rate_limiter import limiter
+
 
 @pytest_asyncio.fixture
 async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
@@ -63,6 +60,7 @@ async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
 
 
 # ── Auth helpers ──────────────────────────────────────────────────────────
+
 
 @pytest_asyncio.fixture
 async def test_user(db_session: AsyncSession) -> User:
@@ -103,9 +101,7 @@ MOCK_CV_DATA = {
             "bullets": ["Led team of 5", "Built microservices architecture"],
         }
     ],
-    "education": [
-        {"degree": "BS Computer Science", "institution": "MIT", "year": "2016"}
-    ],
+    "education": [{"degree": "BS Computer Science", "institution": "MIT", "year": "2016"}],
     "certifications": ["AWS Solutions Architect"],
     "languages": ["English", "Spanish"],
 }

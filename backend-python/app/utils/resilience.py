@@ -12,12 +12,14 @@ import functools
 import logging
 import random
 import time
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
 
 # ── Retry with exponential backoff ─────────────────────────────────────────
+
 
 def retry_with_backoff(
     max_retries: int = 3,
@@ -52,7 +54,7 @@ def retry_with_backoff(
                             exc,
                         )
                         raise
-                    delay = min(base_delay * (2 ** attempt), max_delay)
+                    delay = min(base_delay * (2**attempt), max_delay)
                     jitter = random.uniform(0, delay * 0.5)
                     total_delay = delay + jitter
                     logger.warning(
@@ -73,6 +75,7 @@ def retry_with_backoff(
 
 # ── Circuit breaker ────────────────────────────────────────────────────────
 
+
 class CircuitBreaker:
     """
     Simple circuit breaker.
@@ -87,6 +90,7 @@ class CircuitBreaker:
 
     class CircuitBreakerOpen(Exception):
         """Raised when the circuit is open and the call is rejected."""
+
         pass
 
     def __init__(
