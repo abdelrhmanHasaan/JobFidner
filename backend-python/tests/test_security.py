@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-import time
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from jose import jwt
@@ -21,6 +20,7 @@ settings = get_settings()
 
 
 # ── Password Hashing ──────────────────────────────────────────────────────
+
 
 def test_hash_password_returns_string():
     hashed = hash_password("mypassword")
@@ -59,6 +59,7 @@ def test_verify_password_empty():
 
 # ── Access Token ──────────────────────────────────────────────────────────
 
+
 def test_create_access_token_is_jwt():
     token = create_access_token("user-id-123")
     # Should be a valid JWT string (header.payload.signature)
@@ -78,11 +79,12 @@ def test_access_token_payload():
 def test_access_token_expires_in_future():
     token = create_access_token("user-xyz")
     payload = decode_token(token)
-    exp = datetime.fromtimestamp(payload["exp"], tz=timezone.utc)
-    assert exp > datetime.now(timezone.utc)
+    exp = datetime.fromtimestamp(payload["exp"], tz=UTC)
+    assert exp > datetime.now(UTC)
 
 
 # ── Refresh Token ─────────────────────────────────────────────────────────
+
 
 def test_create_refresh_token_is_jwt():
     token = create_refresh_token("user-id-456")
@@ -107,17 +109,21 @@ def test_refresh_token_longer_expiry_than_access():
 
 # ── Token Decoding ────────────────────────────────────────────────────────
 
+
 def test_decode_token_invalid_raises():
-    from jose import JWTError
+
     with pytest.raises(Exception):
         decode_token("totally.invalid.token")
 
 
 def test_decode_token_wrong_secret():
     """Token signed with a different secret should fail validation."""
-    from jose import JWTError
-    payload = {"sub": "user1", "type": "access",
-               "exp": datetime.now(timezone.utc) + timedelta(hours=1)}
+
+    payload = {
+        "sub": "user1",
+        "type": "access",
+        "exp": datetime.now(UTC) + timedelta(hours=1),
+    }
     bad_token = jwt.encode(payload, "wrong-secret", algorithm="HS256")
     with pytest.raises(Exception):
         decode_token(bad_token)
@@ -125,9 +131,12 @@ def test_decode_token_wrong_secret():
 
 def test_decode_token_expired():
     """An already-expired token should raise an exception."""
-    from jose import JWTError
-    payload = {"sub": "user1", "type": "access",
-               "exp": datetime.now(timezone.utc) - timedelta(seconds=1)}
+
+    payload = {
+        "sub": "user1",
+        "type": "access",
+        "exp": datetime.now(UTC) - timedelta(seconds=1),
+    }
     expired_token = jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
     with pytest.raises(Exception):
         decode_token(expired_token)

@@ -4,17 +4,20 @@ from __future__ import annotations
 
 import pytest
 
-
 # ── Registration ──────────────────────────────────────────────────────────
+
 
 @pytest.mark.asyncio
 async def test_register_success(client):
     """New user registration returns a success message and sets auth cookies."""
-    resp = await client.post("/api/auth/register", json={
-        "email": "new@example.com",
-        "password": "securepass123",
-        "consent_llm_processing": True,
-    })
+    resp = await client.post(
+        "/api/auth/register",
+        json={
+            "email": "new@example.com",
+            "password": "securepass123",
+            "consent_llm_processing": True,
+        },
+    )
     assert resp.status_code == 201
     data = resp.json()
     # Tokens are set as HttpOnly cookies, NOT in the JSON body
@@ -26,11 +29,14 @@ async def test_register_success(client):
 @pytest.mark.asyncio
 async def test_register_duplicate_email(client, test_user):
     """Registering with an existing email returns 409."""
-    resp = await client.post("/api/auth/register", json={
-        "email": "test@example.com",
-        "password": "anotherpass123",
-        "consent_llm_processing": True,
-    })
+    resp = await client.post(
+        "/api/auth/register",
+        json={
+            "email": "test@example.com",
+            "password": "anotherpass123",
+            "consent_llm_processing": True,
+        },
+    )
     assert resp.status_code == 409
     assert resp.json()["detail"]["code"] == "AUTH_EMAIL_EXISTS"
 
@@ -38,22 +44,28 @@ async def test_register_duplicate_email(client, test_user):
 @pytest.mark.asyncio
 async def test_register_weak_password(client):
     """Password shorter than 8 chars is rejected with 422."""
-    resp = await client.post("/api/auth/register", json={
-        "email": "weak@example.com",
-        "password": "short",
-        "consent_llm_processing": True,
-    })
+    resp = await client.post(
+        "/api/auth/register",
+        json={
+            "email": "weak@example.com",
+            "password": "short",
+            "consent_llm_processing": True,
+        },
+    )
     assert resp.status_code == 422
 
 
 @pytest.mark.asyncio
 async def test_register_invalid_email(client):
     """Malformed email is rejected with 422."""
-    resp = await client.post("/api/auth/register", json={
-        "email": "not-an-email",
-        "password": "validpassword123",
-        "consent_llm_processing": True,
-    })
+    resp = await client.post(
+        "/api/auth/register",
+        json={
+            "email": "not-an-email",
+            "password": "validpassword123",
+            "consent_llm_processing": True,
+        },
+    )
     assert resp.status_code == 422
 
 
@@ -66,13 +78,17 @@ async def test_register_missing_fields(client):
 
 # ── Login ─────────────────────────────────────────────────────────────────
 
+
 @pytest.mark.asyncio
 async def test_login_success(client, test_user):
     """Valid credentials return success message and set auth cookies."""
-    resp = await client.post("/api/auth/login", json={
-        "email": "test@example.com",
-        "password": "testpassword123",
-    })
+    resp = await client.post(
+        "/api/auth/login",
+        json={
+            "email": "test@example.com",
+            "password": "testpassword123",
+        },
+    )
     assert resp.status_code == 200
     assert resp.json()["message"] == "Login successful"
     assert "access_token" in resp.cookies
@@ -82,10 +98,13 @@ async def test_login_success(client, test_user):
 @pytest.mark.asyncio
 async def test_login_wrong_password(client, test_user):
     """Wrong password returns 401."""
-    resp = await client.post("/api/auth/login", json={
-        "email": "test@example.com",
-        "password": "wrongpassword",
-    })
+    resp = await client.post(
+        "/api/auth/login",
+        json={
+            "email": "test@example.com",
+            "password": "wrongpassword",
+        },
+    )
     assert resp.status_code == 401
     assert resp.json()["detail"]["code"] == "AUTH_INVALID_CREDENTIALS"
 
@@ -93,10 +112,13 @@ async def test_login_wrong_password(client, test_user):
 @pytest.mark.asyncio
 async def test_login_nonexistent_user(client):
     """Login with non-existent email returns 401."""
-    resp = await client.post("/api/auth/login", json={
-        "email": "nobody@example.com",
-        "password": "whatever123",
-    })
+    resp = await client.post(
+        "/api/auth/login",
+        json={
+            "email": "nobody@example.com",
+            "password": "whatever123",
+        },
+    )
     assert resp.status_code == 401
     assert resp.json()["detail"]["code"] == "AUTH_INVALID_CREDENTIALS"
 
@@ -110,6 +132,7 @@ async def test_login_missing_fields(client):
 
 # ── Logout ────────────────────────────────────────────────────────────────
 
+
 @pytest.mark.asyncio
 async def test_logout(client, auth_headers):
     """Logout clears cookies and returns 200."""
@@ -119,6 +142,7 @@ async def test_logout(client, auth_headers):
 
 
 # ── Profile ───────────────────────────────────────────────────────────────
+
 
 @pytest.mark.asyncio
 async def test_get_profile(client, auth_headers):
@@ -161,6 +185,7 @@ async def test_get_profile_malformed_header(client):
 
 # ── Token refresh ─────────────────────────────────────────────────────────
 
+
 @pytest.mark.asyncio
 async def test_refresh_no_cookie(client):
     """Refresh with no cookie returns 401."""
@@ -179,6 +204,7 @@ async def test_refresh_invalid_cookie(client):
 
 
 # ── GDPR ──────────────────────────────────────────────────────────────────
+
 
 @pytest.mark.asyncio
 async def test_data_export(client, auth_headers):

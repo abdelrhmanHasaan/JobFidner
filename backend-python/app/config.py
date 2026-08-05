@@ -8,7 +8,6 @@ required key or a wrong type surfaces immediately instead of at first use.
 from __future__ import annotations
 
 from functools import lru_cache
-from typing import Optional
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -45,12 +44,12 @@ class Settings(BaseSettings):
     database_url: str = "sqlite+aiosqlite:///./dev.db"
 
     # ── Redis (optional — enables async tasks + distributed cache) ─────────
-    redis_url: Optional[str] = None
+    redis_url: str | None = None
 
     # ── Auth ───────────────────────────────────────────────────────────────
     jwt_secret: str = "dev-secret-change-me-in-production"
     jwt_algorithm: str = "HS256"
-    jwt_expiry_minutes: int = 1440          # 24 h
+    jwt_expiry_minutes: int = 1440  # 24 h
     jwt_refresh_expiry_days: int = 30
 
     # ── Server ─────────────────────────────────────────────────────────────
@@ -58,7 +57,7 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173"
 
     # ── File storage ───────────────────────────────────────────────────────
-    file_storage_backend: str = "local"     # local | s3 | gcs
+    file_storage_backend: str = "local"  # local | s3 | gcs
     max_upload_size_mb: int = 10
     uploads_dir: str = "uploads"
     generated_dir: str = "generated"
@@ -74,7 +73,7 @@ class Settings(BaseSettings):
 
     # ── Observability ──────────────────────────────────────────────────────
     log_level: str = "INFO"
-    sentry_dsn: Optional[str] = None
+    sentry_dsn: str | None = None
 
     # ── Data retention ─────────────────────────────────────────────────────
     generated_file_ttl_days: int = 30

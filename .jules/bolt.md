@@ -1,0 +1,3 @@
+## 2024-05-19 - SQLAlchemy `select()` missing projection
+**Learning:** Returning `select(Model)` with large Text/JSON columns directly for list endpoints is a massive memory overhead in this application's architecture (specifically `CV.cv_data_json`, `JobSearch.results_json`), because SQLAlchemy fetches, instantiates, and manages those huge objects in memory even if only basic metadata is returned to the API client.
+**Action:** Always project explicitly (e.g. `select(CV.id, CV.original_filename)`) and use `.all()` (returning `Row` objects instead of ORM objects) for list endpoints querying large tables.

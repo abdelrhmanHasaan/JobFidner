@@ -9,6 +9,7 @@ from pydantic import BaseModel, EmailStr, Field
 
 class RegisterRequest(BaseModel):
     """User registration payload."""
+
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
     consent_llm_processing: bool = Field(
@@ -19,12 +20,14 @@ class RegisterRequest(BaseModel):
 
 class LoginRequest(BaseModel):
     """User login payload."""
+
     email: EmailStr
     password: str
 
 
 class TokenResponse(BaseModel):
     """Returned on successful register/login."""
+
     access_token: str
     refresh_token: str
     token_type: str = "bearer"
@@ -32,11 +35,13 @@ class TokenResponse(BaseModel):
 
 class RefreshRequest(BaseModel):
     """Refresh an expired access token."""
+
     refresh_token: str
 
 
 class UserProfile(BaseModel):
     """Public user profile."""
+
     id: str
     email: str
     role: str

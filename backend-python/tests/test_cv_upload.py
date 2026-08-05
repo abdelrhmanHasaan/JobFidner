@@ -3,15 +3,14 @@
 from __future__ import annotations
 
 import io
-import json
 from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from tests.conftest import MOCK_CLAUDE_EXTRACTION, MOCK_CV_DATA
-
+from tests.conftest import MOCK_CLAUDE_EXTRACTION
 
 # ── Helpers ───────────────────────────────────────────────────────────────
+
 
 def _fake_pdf() -> bytes:
     return b"%PDF-1.4 fake pdf content here for testing purposes only"
@@ -21,17 +20,29 @@ def _fake_docx() -> bytes:
     return b"PK\x03\x04 fake docx zip archive content here"
 
 
-async def _upload_cv(client, auth_headers, content=None, filename="resume.pdf", mime="application/pdf"):
+async def _upload_cv(
+    client, auth_headers, content=None, filename="resume.pdf", mime="application/pdf"
+):
     """Helper: upload a CV and return the parsed response."""
     content = content or _fake_pdf()
     with (
-        patch("app.routers.cv.extract_cv_data", new_callable=AsyncMock, return_value=MOCK_CLAUDE_EXTRACTION),
-        patch("app.routers.cv.parse_cv_file", new_callable=AsyncMock, return_value={
-            "rawText": "Jane Doe Senior Engineer Python React",
-            "template": {"hasTemplate": False, "sections": [], "reason": "PDF"},
-        }),
+        patch(
+            "app.routers.cv.extract_cv_data",
+            new_callable=AsyncMock,
+            return_value=MOCK_CLAUDE_EXTRACTION,
+        ),
+        patch(
+            "app.routers.cv.parse_cv_file",
+            new_callable=AsyncMock,
+            return_value={
+                "rawText": "Jane Doe Senior Engineer Python React",
+                "template": {"hasTemplate": False, "sections": [], "reason": "PDF"},
+            },
+        ),
         patch("app.routers.cv.check_token_budget", new_callable=AsyncMock),
-        patch("app.routers.cv.save_upload", new_callable=AsyncMock, return_value="/uploads/test.pdf"),
+        patch(
+            "app.routers.cv.save_upload", new_callable=AsyncMock, return_value="/uploads/test.pdf"
+        ),
     ):
         resp = await client.post(
             "/api/cv/upload",
@@ -42,6 +53,7 @@ async def _upload_cv(client, auth_headers, content=None, filename="resume.pdf", 
 
 
 # ── Upload ────────────────────────────────────────────────────────────────
+
 
 @pytest.mark.asyncio
 async def test_upload_pdf_success(client, auth_headers):
@@ -58,7 +70,13 @@ async def test_upload_pdf_success(client, auth_headers):
 @pytest.mark.asyncio
 async def test_upload_docx_success(client, auth_headers):
     """Uploading a valid DOCX returns 201."""
-    resp = await _upload_cv(client, auth_headers, content=_fake_docx(), filename="resume.docx", mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+    resp = await _upload_cv(
+        client,
+        auth_headers,
+        content=_fake_docx(),
+        filename="resume.docx",
+        mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    )
     assert resp.status_code == 201
     assert "cv_id" in resp.json()
 
@@ -115,6 +133,7 @@ async def test_upload_magic_bytes_mismatch(client, auth_headers):
 
 # ── List CVs ──────────────────────────────────────────────────────────────
 
+
 @pytest.mark.asyncio
 async def test_list_cvs_empty(client, auth_headers):
     """List CVs with no uploads returns empty list."""
@@ -143,6 +162,7 @@ async def test_list_cvs_no_auth(client):
 
 
 # ── Get CV ────────────────────────────────────────────────────────────────
+
 
 @pytest.mark.asyncio
 async def test_get_cv_success(client, auth_headers):
@@ -202,6 +222,7 @@ async def test_get_cv_no_auth(client, auth_headers):
 
 # ── Edit CV ───────────────────────────────────────────────────────────────
 
+
 @pytest.mark.asyncio
 async def test_edit_cv_success(client, auth_headers):
     """PUT /api/cv/{id} merges updated fields into existing CV data."""
@@ -240,6 +261,7 @@ async def test_edit_cv_no_auth(client, auth_headers):
 
 
 # ── Clarify CV ────────────────────────────────────────────────────────────
+
 
 @pytest.mark.asyncio
 async def test_clarify_cv_success(client, auth_headers):

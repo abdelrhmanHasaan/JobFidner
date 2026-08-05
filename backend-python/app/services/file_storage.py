@@ -11,8 +11,6 @@ from __future__ import annotations
 
 import logging
 import os
-import shutil
-from pathlib import Path
 
 from app.config import get_settings
 
@@ -72,6 +70,7 @@ async def delete_file(storage_path: str) -> None:
 
 # ── Local disk implementation ──────────────────────────────────────────────
 
+
 def _save_local(content: bytes, filename: str, directory: str) -> str:
     path = os.path.join(directory, filename)
     with open(path, "wb") as f:
@@ -82,6 +81,7 @@ def _save_local(content: bytes, filename: str, directory: str) -> str:
 
 # ── S3 skeleton ────────────────────────────────────────────────────────────
 
+
 async def _save_s3(content: bytes, filename: str) -> str:
     """Save to S3. Requires ``boto3`` and ``S3_BUCKET`` / ``S3_REGION`` in env."""
     raise NotImplementedError(
@@ -90,6 +90,7 @@ async def _save_s3(content: bytes, filename: str) -> str:
 
 
 # ── GCS skeleton ───────────────────────────────────────────────────────────
+
 
 async def _save_gcs(content: bytes, filename: str) -> str:
     """Save to GCS. Requires ``google-cloud-storage`` and ``GCS_BUCKET`` in env."""

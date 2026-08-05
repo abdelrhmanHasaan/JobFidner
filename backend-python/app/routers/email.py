@@ -11,7 +11,7 @@ import hashlib
 import json
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -22,9 +22,9 @@ from app.models.cv import CV
 from app.models.generated_file import GeneratedFile
 from app.models.job_search import JobSearch
 from app.models.user import User
-from app.schemas.email import EmailDraftRequest, EmailDraftResponse, EmailDraft
-from app.services.llm_router import check_token_budget
+from app.schemas.email import EmailDraft, EmailDraftRequest, EmailDraftResponse
 from app.services.email_drafter import draft_email
+from app.services.llm_router import check_token_budget
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/email", tags=["email"])
@@ -45,9 +45,13 @@ async def draft(
     cv_result = await db.execute(select(CV).where(CV.id == body.cv_id))
     cv_record = cv_result.scalar_one_or_none()
     if not cv_record:
-        raise HTTPException(status_code=404, detail={"code": "CV_NOT_FOUND", "message": "CV not found."})
+        raise HTTPException(
+            status_code=404, detail={"code": "CV_NOT_FOUND", "message": "CV not found."}
+        )
     if cv_record.user_id != user.id:
-        raise HTTPException(status_code=403, detail={"code": "AUTH_UNAUTHORIZED", "message": "Not your CV."})
+        raise HTTPException(
+            status_code=403, detail={"code": "AUTH_UNAUTHORIZED", "message": "Not your CV."}
+        )
 
     cv_data = json.loads(cv_record.cv_data_json or "{}")
 
@@ -67,7 +71,10 @@ async def draft(
     if not job:
         raise HTTPException(
             status_code=404,
-            detail={"code": "JOB_NOT_FOUND", "message": "Job not found in this session's last search results."},
+            detail={
+                "code": "JOB_NOT_FOUND",
+                "message": "Job not found in this session's last search results.",
+            },
         )
 
     # Idempotency: check for cached draft

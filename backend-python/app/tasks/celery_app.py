@@ -34,8 +34,8 @@ if settings.redis_url:
             timezone="UTC",
             enable_utc=True,
             task_track_started=True,
-            task_time_limit=300,        # 5 min hard limit per task
-            task_soft_time_limit=240,   # 4 min soft limit (allows graceful cleanup)
+            task_time_limit=300,  # 5 min hard limit per task
+            task_soft_time_limit=240,  # 4 min soft limit (allows graceful cleanup)
             worker_prefetch_multiplier=1,
             worker_max_tasks_per_child=100,
         )
@@ -45,6 +45,7 @@ if settings.redis_url:
 else:
     # Fallback: use filesystem broker so Celery works without Redis
     import os
+
     try:
         from celery import Celery
 

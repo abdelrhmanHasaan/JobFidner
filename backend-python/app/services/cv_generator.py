@@ -13,8 +13,8 @@ import re
 import time
 
 from docx import Document
-from docx.shared import Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Pt, RGBColor
 
 from app.config import get_settings
 
@@ -131,9 +131,7 @@ def _build_section(doc: Document, title: str, cv_data: dict) -> None:
         doc.add_heading(title.upper(), level=2)
         for ed in cv_data["education"]:
             year_part = f", {ed['year']}" if ed.get("year") else ""
-            doc.add_paragraph(
-                f"{ed.get('degree', '')} — {ed.get('institution', '')}{year_part}"
-            )
+            doc.add_paragraph(f"{ed.get('degree', '')} — {ed.get('institution', '')}{year_part}")
         return
 
     if "certification" in key and cv_data.get("certifications"):

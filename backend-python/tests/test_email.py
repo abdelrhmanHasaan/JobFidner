@@ -3,13 +3,11 @@
 from __future__ import annotations
 
 import io
-import json
 from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from tests.conftest import MOCK_CV_DATA, MOCK_SCORED_JOB
-
+from tests.conftest import MOCK_SCORED_JOB
 
 MOCK_EMAIL_DRAFT = {
     "subject": "Application for Senior Python Developer",
@@ -26,20 +24,31 @@ MOCK_DRAFT_RESPONSE = {
 
 # ── Helpers ───────────────────────────────────────────────────────────────
 
+
 async def _create_cv_with_search(client, auth_headers) -> tuple[str, str]:
     """Create a CV and a job search record; return (cv_id, job_id)."""
-    import io
     from unittest.mock import AsyncMock, patch
+
     from tests.conftest import MOCK_CLAUDE_EXTRACTION
 
     with (
-        patch("app.routers.cv.extract_cv_data", new_callable=AsyncMock, return_value=MOCK_CLAUDE_EXTRACTION),
-        patch("app.routers.cv.parse_cv_file", new_callable=AsyncMock, return_value={
-            "rawText": "Jane Doe Senior Engineer Python",
-            "template": {"hasTemplate": False, "sections": [], "reason": "PDF"},
-        }),
+        patch(
+            "app.routers.cv.extract_cv_data",
+            new_callable=AsyncMock,
+            return_value=MOCK_CLAUDE_EXTRACTION,
+        ),
+        patch(
+            "app.routers.cv.parse_cv_file",
+            new_callable=AsyncMock,
+            return_value={
+                "rawText": "Jane Doe Senior Engineer Python",
+                "template": {"hasTemplate": False, "sections": [], "reason": "PDF"},
+            },
+        ),
         patch("app.routers.cv.check_token_budget", new_callable=AsyncMock),
-        patch("app.routers.cv.save_upload", new_callable=AsyncMock, return_value="/uploads/test.pdf"),
+        patch(
+            "app.routers.cv.save_upload", new_callable=AsyncMock, return_value="/uploads/test.pdf"
+        ),
     ):
         cv_resp = await client.post(
             "/api/cv/upload",
@@ -52,17 +61,26 @@ async def _create_cv_with_search(client, auth_headers) -> tuple[str, str]:
     # Inject a job search record directly
     with (
         patch("app.routers.jobs.check_token_budget", new_callable=AsyncMock),
-        patch("app.routers.jobs.score_jobs", new_callable=AsyncMock, return_value=[MOCK_SCORED_JOB]),
-        patch("app.routers.jobs.search_jobs", new_callable=AsyncMock, return_value=[MOCK_SCORED_JOB]),
+        patch(
+            "app.routers.jobs.score_jobs", new_callable=AsyncMock, return_value=[MOCK_SCORED_JOB]
+        ),
+        patch(
+            "app.routers.jobs.search_jobs", new_callable=AsyncMock, return_value=[MOCK_SCORED_JOB]
+        ),
         patch("app.routers.jobs.cache_get", new_callable=AsyncMock, return_value=None),
         patch("app.routers.jobs.cache_set", new_callable=AsyncMock),
     ):
-        await client.post("/api/jobs/search", json={"cv_id": cv_id, "keywordsOverride": "Python"}, headers=auth_headers)
+        await client.post(
+            "/api/jobs/search",
+            json={"cv_id": cv_id, "keywordsOverride": "Python"},
+            headers=auth_headers,
+        )
 
     return cv_id, job_id
 
 
 # ── Draft Email ───────────────────────────────────────────────────────────
+
 
 @pytest.mark.asyncio
 @patch("app.routers.email.check_token_budget", new_callable=AsyncMock)
@@ -71,10 +89,14 @@ async def test_draft_email_success(mock_draft, mock_budget, client, auth_headers
     """Drafting an email for a valid job returns subject, body, and recipientHint."""
     cv_id, job_id = await _create_cv_with_search(client, auth_headers)
 
-    resp = await client.post("/api/email/draft", json={
-        "cv_id": cv_id,
-        "jobId": job_id,
-    }, headers=auth_headers)
+    resp = await client.post(
+        "/api/email/draft",
+        json={
+            "cv_id": cv_id,
+            "jobId": job_id,
+        },
+        headers=auth_headers,
+    )
 
     assert resp.status_code == 200
     data = resp.json()
@@ -106,10 +128,14 @@ async def test_draft_email_idempotent(mock_draft, mock_budget, client, auth_head
 async def test_draft_email_cv_not_found(client, auth_headers):
     """Drafting for a non-existent CV returns 404."""
     with patch("app.routers.email.check_token_budget", new_callable=AsyncMock):
-        resp = await client.post("/api/email/draft", json={
-            "cv_id": "nonexistent-cv",
-            "jobId": "any-job",
-        }, headers=auth_headers)
+        resp = await client.post(
+            "/api/email/draft",
+            json={
+                "cv_id": "nonexistent-cv",
+                "jobId": "any-job",
+            },
+            headers=auth_headers,
+        )
     assert resp.status_code == 404
     assert resp.json()["detail"]["code"] == "CV_NOT_FOUND"
 
@@ -117,16 +143,26 @@ async def test_draft_email_cv_not_found(client, auth_headers):
 @pytest.mark.asyncio
 async def test_draft_email_no_search_results(client, auth_headers):
     """Drafting when no job searches exist for the CV returns 404."""
-    import io
     from tests.conftest import MOCK_CLAUDE_EXTRACTION
 
     with (
-        patch("app.routers.cv.extract_cv_data", new_callable=AsyncMock, return_value=MOCK_CLAUDE_EXTRACTION),
-        patch("app.routers.cv.parse_cv_file", new_callable=AsyncMock, return_value={
-            "rawText": "Jane Doe", "template": {"hasTemplate": False, "sections": [], "reason": "PDF"},
-        }),
+        patch(
+            "app.routers.cv.extract_cv_data",
+            new_callable=AsyncMock,
+            return_value=MOCK_CLAUDE_EXTRACTION,
+        ),
+        patch(
+            "app.routers.cv.parse_cv_file",
+            new_callable=AsyncMock,
+            return_value={
+                "rawText": "Jane Doe",
+                "template": {"hasTemplate": False, "sections": [], "reason": "PDF"},
+            },
+        ),
         patch("app.routers.cv.check_token_budget", new_callable=AsyncMock),
-        patch("app.routers.cv.save_upload", new_callable=AsyncMock, return_value="/uploads/test.pdf"),
+        patch(
+            "app.routers.cv.save_upload", new_callable=AsyncMock, return_value="/uploads/test.pdf"
+        ),
     ):
         cv_resp = await client.post(
             "/api/cv/upload",
@@ -137,10 +173,14 @@ async def test_draft_email_no_search_results(client, auth_headers):
 
     # Draft without doing a job search first
     with patch("app.routers.email.check_token_budget", new_callable=AsyncMock):
-        resp = await client.post("/api/email/draft", json={
-            "cv_id": cv_id,
-            "jobId": "some-job-id",
-        }, headers=auth_headers)
+        resp = await client.post(
+            "/api/email/draft",
+            json={
+                "cv_id": cv_id,
+                "jobId": "some-job-id",
+            },
+            headers=auth_headers,
+        )
 
     assert resp.status_code == 404
     assert resp.json()["detail"]["code"] == "JOB_NOT_FOUND"
@@ -152,10 +192,14 @@ async def test_draft_email_job_not_in_results(client, auth_headers):
     cv_id, _ = await _create_cv_with_search(client, auth_headers)
 
     with patch("app.routers.email.check_token_budget", new_callable=AsyncMock):
-        resp = await client.post("/api/email/draft", json={
-            "cv_id": cv_id,
-            "jobId": "job-that-doesnt-exist",
-        }, headers=auth_headers)
+        resp = await client.post(
+            "/api/email/draft",
+            json={
+                "cv_id": cv_id,
+                "jobId": "job-that-doesnt-exist",
+            },
+            headers=auth_headers,
+        )
 
     assert resp.status_code == 404
     assert resp.json()["detail"]["code"] == "JOB_NOT_FOUND"
@@ -193,10 +237,14 @@ async def test_draft_email_wrong_user_cv(client, auth_headers, db_session):
     other_headers = {"Authorization": f"Bearer {create_access_token(other_user.id)}"}
 
     with patch("app.routers.email.check_token_budget", new_callable=AsyncMock):
-        resp = await client.post("/api/email/draft", json={
-            "cv_id": cv_id,
-            "jobId": job_id,
-        }, headers=other_headers)
+        resp = await client.post(
+            "/api/email/draft",
+            json={
+                "cv_id": cv_id,
+                "jobId": job_id,
+            },
+            headers=other_headers,
+        )
 
     assert resp.status_code == 403
     assert resp.json()["detail"]["code"] == "AUTH_UNAUTHORIZED"

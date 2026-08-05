@@ -33,6 +33,7 @@ def _get_http_client() -> httpx.AsyncClient:
 
 # ── Adzuna provider ────────────────────────────────────────────────────────
 
+
 @retry_with_backoff(
     max_retries=2,
     base_delay=1.0,
@@ -52,10 +53,7 @@ async def _search_adzuna(
             "Register free at https://developer.adzuna.com/"
         )
 
-    url = (
-        f"https://api.adzuna.com/v1/api/jobs/"
-        f"{settings.adzuna_country}/search/{page}"
-    )
+    url = f"https://api.adzuna.com/v1/api/jobs/{settings.adzuna_country}/search/{page}"
     params = {
         "app_id": settings.adzuna_app_id,
         "app_key": settings.adzuna_app_key,
@@ -90,6 +88,7 @@ async def _search_adzuna(
 
 # ── Public API ─────────────────────────────────────────────────────────────
 
+
 async def search_jobs(
     keywords: str,
     location: str | None = None,
@@ -108,8 +107,13 @@ async def search_jobs(
 
     if remote_only:
         results = [
-            r for r in results
-            if re.search(r"remote", r.get("title", "") + r.get("location", "") + r.get("description", ""), re.IGNORECASE)
+            r
+            for r in results
+            if re.search(
+                r"remote",
+                r.get("title", "") + r.get("location", "") + r.get("description", ""),
+                re.IGNORECASE,
+            )
         ]
 
     return results
