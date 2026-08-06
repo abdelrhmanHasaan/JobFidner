@@ -11,7 +11,7 @@ import hashlib
 import json
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -22,9 +22,9 @@ from app.models.cv import CV
 from app.models.generated_file import GeneratedFile
 from app.models.job_search import JobSearch
 from app.models.user import User
-from app.schemas.email import EmailDraftRequest, EmailDraftResponse, EmailDraft
-from app.services.llm_router import check_token_budget
+from app.schemas.email import EmailDraft, EmailDraftRequest, EmailDraftResponse
 from app.services.email_drafter import draft_email
+from app.services.llm_router import check_token_budget
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/email", tags=["email"])

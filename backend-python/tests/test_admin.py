@@ -8,7 +8,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth.security import create_access_token, hash_password
 from app.models.user import User
 
-
 # ── Helpers ───────────────────────────────────────────────────────────────
 
 async def _make_admin(db_session: AsyncSession) -> dict:

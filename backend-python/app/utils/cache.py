@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-from typing import Any, Optional
+from typing import Any
 
 from cachetools import TTLCache
 
@@ -57,7 +57,7 @@ def make_cache_key(*parts: str) -> str:
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
-async def cache_get(key: str) -> Optional[Any]:
+async def cache_get(key: str) -> Any | None:
     """Get a value from the cache (Redis first, then memory fallback)."""
     r = await _get_redis()
     if r is not None:

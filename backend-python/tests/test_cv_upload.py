@@ -3,13 +3,11 @@
 from __future__ import annotations
 
 import io
-import json
 from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from tests.conftest import MOCK_CLAUDE_EXTRACTION, MOCK_CV_DATA
-
+from tests.conftest import MOCK_CLAUDE_EXTRACTION
 
 # ── Helpers ───────────────────────────────────────────────────────────────
 

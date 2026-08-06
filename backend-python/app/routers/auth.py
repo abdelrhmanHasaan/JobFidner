@@ -4,9 +4,8 @@ Auth router — registration, login, profile, GDPR data export & deletion.
 
 from __future__ import annotations
 
-import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import delete, select
@@ -82,7 +81,7 @@ async def register(
         email=body.email,
         hashed_password=hash_password(body.password),
         consent_llm_processing=body.consent_llm_processing,
-        consent_given_at=datetime.now(timezone.utc) if body.consent_llm_processing else None,
+        consent_given_at=datetime.now(UTC) if body.consent_llm_processing else None,
     )
     db.add(user)
     await db.flush()
@@ -113,7 +112,7 @@ async def login(
             detail={"code": "AUTH_INVALID_CREDENTIALS", "message": "Invalid email or password."},
         )
 
-    user.last_active = datetime.now(timezone.utc)
+    user.last_active = datetime.now(UTC)
     await db.flush()
 
     access_token = create_access_token(user.id)
@@ -183,9 +182,6 @@ async def data_export(
     db: AsyncSession = Depends(get_db),
 ):
     """GDPR data export — returns all data associated with the user."""
-    from app.models.cv import CV
-    from app.models.job_search import JobSearch
-    from app.models.generated_file import GeneratedFile
 
     cvs = (await db.execute(select(CV).where(CV.user_id == user.id))).scalars().all()
     searches = (await db.execute(select(JobSearch).where(JobSearch.user_id == user.id))).scalars().all()
