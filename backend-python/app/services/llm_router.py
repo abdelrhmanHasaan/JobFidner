@@ -11,12 +11,11 @@ from __future__ import annotations
 import json
 import logging
 import re
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
+from litellm import acompletion
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from litellm import acompletion
-import litellm
 
 from app.config import get_settings
 from app.models.token_usage import TokenUsage
@@ -28,6 +27,7 @@ settings = get_settings()
 # Configure LiteLLM globally
 # It will automatically pick up API keys from os.environ, but we can also set them explicitly if we want.
 import os
+
 if settings.anthropic_api_key:
     os.environ["ANTHROPIC_API_KEY"] = settings.anthropic_api_key
 if settings.gemini_api_key:
@@ -102,7 +102,7 @@ async def record_token_usage(
         usage.input_tokens += input_tokens
         usage.output_tokens += output_tokens
         usage.total_tokens += (input_tokens + output_tokens)
-        usage.updated_at = datetime.now(timezone.utc)
+        usage.updated_at = datetime.now(UTC)
     else:
         usage = TokenUsage(
             user_id=user_id,
@@ -221,9 +221,9 @@ async def chat_with_agent(
                     "type": "object",
                     "properties": {
                         "contact_info": {
-                            "type": "object", 
+                            "type": "object",
                             "properties": {
-                                "name": {"type": "string"}, 
+                                "name": {"type": "string"},
                                 "email": {"type": "string"},
                                 "phone": {"type": "string"},
                                 "location": {"type": "string"},
@@ -233,23 +233,23 @@ async def chat_with_agent(
                         "summary": {"type": "string"},
                         "skills": {"type": "array", "items": {"type": "string"}},
                         "experience": {
-                            "type": "array", 
+                            "type": "array",
                             "items": {
-                                "type": "object", 
+                                "type": "object",
                                 "properties": {
-                                    "role": {"type": "string"}, 
-                                    "company": {"type": "string"}, 
+                                    "role": {"type": "string"},
+                                    "company": {"type": "string"},
                                     "duration": {"type": "string"},
                                     "description": {"type": "string"}
                                 }
                             }
                         },
                         "education": {
-                            "type": "array", 
+                            "type": "array",
                             "items": {
-                                "type": "object", 
+                                "type": "object",
                                 "properties": {
-                                    "degree": {"type": "string"}, 
+                                    "degree": {"type": "string"},
                                     "institution": {"type": "string"},
                                     "year": {"type": "string"}
                                 }
@@ -275,7 +275,7 @@ async def chat_with_agent(
         )
 
     response_message = response.choices[0].message
-    
+
     cv_data = None
     response_text = response_message.content or ""
 
@@ -287,7 +287,7 @@ async def chat_with_agent(
                     cv_data = json.loads(tool_call.function.arguments)
                 except json.JSONDecodeError:
                     pass
-                
+
                 if not response_text:
                     response_text = "I've updated your CV with that information. What should we focus on next?"
 

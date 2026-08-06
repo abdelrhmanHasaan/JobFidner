@@ -7,12 +7,11 @@ Direct port of backend/services/cvExtractor.js with prompt-injection guards.
 
 from __future__ import annotations
 
-import json
 import logging
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.services.llm_router import TokenBudgetExceeded, ask_for_json
+from app.services.llm_router import ask_for_json
 from app.utils.prompt_guard import wrap_user_data
 
 logger = logging.getLogger(__name__)

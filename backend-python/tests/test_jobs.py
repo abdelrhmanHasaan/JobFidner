@@ -2,13 +2,11 @@
 
 from __future__ import annotations
 
-import json
 from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from tests.conftest import MOCK_CV_DATA, MOCK_JOB, MOCK_SCORED_JOB
-
+from tests.conftest import MOCK_JOB, MOCK_SCORED_JOB
 
 # ── Helpers ───────────────────────────────────────────────────────────────
 
@@ -16,6 +14,7 @@ async def _create_cv(client, auth_headers) -> str:
     """Upload a mock CV and return its ID."""
     import io
     from unittest.mock import AsyncMock, patch
+
     from tests.conftest import MOCK_CLAUDE_EXTRACTION
 
     with (
