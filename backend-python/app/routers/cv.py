@@ -51,12 +51,13 @@ async def list_cvs(
     db: AsyncSession = Depends(get_db),
 ):
     """Get all CVs for the current user."""
+    # Explicitly project only the columns we need to avoid loading large text/json columns
     result = await db.execute(
-        select(CV)
+        select(CV.id, CV.original_filename, CV.created_at)
         .where(CV.user_id == user.id)
         .order_by(CV.created_at.desc())
     )
-    cvs = result.scalars().all()
+    cvs = result.all()
     return [
         {
             "id": cv.id,

@@ -1,0 +1,3 @@
+## 2025-02-18 - Explicit SQLAlchemy Projection over `defer()`
+**Learning:** In async SQLAlchemy, loading large TEXT or JSON columns in list views significantly increases memory overhead and processing time. Attempting to globally run linter tools during small optimizations can inadvertently break local dependencies, like removing necessary model imports that cause `NameError` regressions.
+**Action:** Use explicit column projection (`select(Model.id, Model.name)`) with `result.all()` rather than `select(Model)` for endpoints returning summaries to bypass heavy payload extraction. Always restrict formatting checks exclusively to modified files rather than relying on global `ruff check .` to avoid out-of-scope breakage.
