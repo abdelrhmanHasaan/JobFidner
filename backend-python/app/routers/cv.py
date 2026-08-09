@@ -51,12 +51,13 @@ async def list_cvs(
     db: AsyncSession = Depends(get_db),
 ):
     """Get all CVs for the current user."""
+    # ⚡ Bolt Optimization: Use explicit column projection to avoid loading large text/JSON columns into memory
     result = await db.execute(
-        select(CV)
+        select(CV.id, CV.original_filename, CV.created_at)
         .where(CV.user_id == user.id)
         .order_by(CV.created_at.desc())
     )
-    cvs = result.scalars().all()
+    cvs = result.all()
     return [
         {
             "id": cv.id,

@@ -105,13 +105,20 @@ async def get_recent_searches(
     db: AsyncSession = Depends(get_db),
 ):
     """Get the 5 most recent job searches for the current user."""
+    # ⚡ Bolt Optimization: Use explicit column projection to avoid loading the large results_json column into memory
     result = await db.execute(
-        select(JobSearch)
+        select(
+            JobSearch.id,
+            JobSearch.cv_id,
+            JobSearch.keywords,
+            JobSearch.location,
+            JobSearch.created_at
+        )
         .where(JobSearch.user_id == user.id)
         .order_by(JobSearch.created_at.desc())
         .limit(5)
     )
-    searches = result.scalars().all()
+    searches = result.all()
     
     # Don't return the heavy results_json payload for the list view
     return [
