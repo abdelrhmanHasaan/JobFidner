@@ -11,7 +11,6 @@ import logging
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.services.llm_router import ask_for_text
 from app.utils.prompt_guard import sanitise_for_prompt
 
 logger = logging.getLogger(__name__)

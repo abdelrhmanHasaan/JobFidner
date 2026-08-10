@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import delete, select
 
@@ -26,7 +26,7 @@ async def cleanup_expired_files(db) -> dict:
     """
     from app.models.generated_file import GeneratedFile
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     # Find expired files
     result = await db.execute(
@@ -64,7 +64,7 @@ async def cleanup_inactive_users(db) -> dict:
     """
     from app.models.user import User
 
-    threshold = datetime.now(timezone.utc) - timedelta(days=settings.inactive_session_ttl_days)
+    threshold = datetime.now(UTC) - timedelta(days=settings.inactive_session_ttl_days)
 
     result = await db.execute(
         select(User).where(User.last_active < threshold)

@@ -21,8 +21,8 @@ from app.models.cv import CV
 from app.models.job_search import JobSearch
 from app.models.user import User
 from app.schemas.jobs import JobSearchRequest, JobSearchResponse, ScoredJob
-from app.services.llm_router import check_token_budget
 from app.services.job_search import search_jobs
+from app.services.llm_router import check_token_budget
 from app.services.matcher import score_jobs
 from app.utils.cache import cache_get, cache_set, make_cache_key
 
@@ -105,14 +105,18 @@ async def get_recent_searches(
     db: AsyncSession = Depends(get_db),
 ):
     """Get the 5 most recent job searches for the current user."""
+    # BOLT OPTIMIZATION:
+    # Explicitly projecting columns prevents loading the heavy results_json payload
+    # from the database into Python memory.
     result = await db.execute(
-        select(JobSearch)
+        select(JobSearch.id, JobSearch.cv_id, JobSearch.keywords, JobSearch.location, JobSearch.created_at)
         .where(JobSearch.user_id == user.id)
         .order_by(JobSearch.created_at.desc())
         .limit(5)
     )
-    searches = result.scalars().all()
-    
+    # Iterate over rows directly since we are projecting specific columns
+    searches = result.all()
+
     # Don't return the heavy results_json payload for the list view
     return [
         {
