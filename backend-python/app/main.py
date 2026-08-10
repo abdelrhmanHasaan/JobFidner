@@ -21,7 +21,7 @@ from app.middleware.error_handler import register_exception_handlers
 from app.middleware.logging_middleware import LoggingMiddleware, configure_logging
 from app.middleware.rate_limiter import limiter
 from app.middleware.request_id import RequestIdMiddleware
-from app.routers import auth, cv, jobs, email, health, admin, chat
+from app.routers import admin, auth, chat, cv, email, health, jobs
 from app.services.cv_generator import GENERATED_DIR
 
 settings = get_settings()

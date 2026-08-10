@@ -3,13 +3,11 @@
 from __future__ import annotations
 
 import io
-import json
 from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from tests.conftest import MOCK_CV_DATA, MOCK_SCORED_JOB
-
+from tests.conftest import MOCK_SCORED_JOB
 
 MOCK_EMAIL_DRAFT = {
     "subject": "Application for Senior Python Developer",
@@ -28,8 +26,8 @@ MOCK_DRAFT_RESPONSE = {
 
 async def _create_cv_with_search(client, auth_headers) -> tuple[str, str]:
     """Create a CV and a job search record; return (cv_id, job_id)."""
-    import io
     from unittest.mock import AsyncMock, patch
+
     from tests.conftest import MOCK_CLAUDE_EXTRACTION
 
     with (
@@ -117,7 +115,6 @@ async def test_draft_email_cv_not_found(client, auth_headers):
 @pytest.mark.asyncio
 async def test_draft_email_no_search_results(client, auth_headers):
     """Drafting when no job searches exist for the CV returns 404."""
-    import io
     from tests.conftest import MOCK_CLAUDE_EXTRACTION
 
     with (

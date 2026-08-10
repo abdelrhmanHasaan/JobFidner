@@ -8,7 +8,6 @@ required key or a wrong type surfaces immediately instead of at first use.
 from __future__ import annotations
 
 from functools import lru_cache
-from typing import Optional
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -45,7 +44,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite+aiosqlite:///./dev.db"
 
     # ── Redis (optional — enables async tasks + distributed cache) ─────────
-    redis_url: Optional[str] = None
+    redis_url: str | None = None
 
     # ── Auth ───────────────────────────────────────────────────────────────
     jwt_secret: str = "dev-secret-change-me-in-production"
@@ -74,7 +73,7 @@ class Settings(BaseSettings):
 
     # ── Observability ──────────────────────────────────────────────────────
     log_level: str = "INFO"
-    sentry_dsn: Optional[str] = None
+    sentry_dsn: str | None = None
 
     # ── Data retention ─────────────────────────────────────────────────────
     generated_file_ttl_days: int = 30

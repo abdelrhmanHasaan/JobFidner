@@ -1,13 +1,13 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth.dependencies import get_current_user
 from app.database import get_db
-from app.models.user import User
 from app.models.chat_session import ChatSession
 from app.models.cv import CV
-from app.auth.dependencies import get_current_user
+from app.models.user import User
 from app.services.llm_router import chat_with_agent
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
@@ -40,7 +40,6 @@ async def start_chat(
     db: AsyncSession = Depends(get_db)
 ):
     # Create a new empty CV placeholder
-    import json
     new_cv = CV(
         user_id=user.id,
         original_filename="AI_Created_CV",
@@ -78,14 +77,14 @@ async def send_message(
         select(ChatSession).where(ChatSession.id == req.session_id, ChatSession.user_id == user.id)
     )
     session = result.scalar_one_or_none()
-    
+
     if not session:
         raise HTTPException(status_code=404, detail="Chat session not found")
 
     # Append user message
     messages = list(session.messages_json)
     messages.append({"role": "user", "content": req.message})
-    
+
     # Call agent
     response_text, cv_data = await chat_with_agent(
         messages=messages,
@@ -109,7 +108,7 @@ async def send_message(
             for k, v in cv_data.items():
                 if v: # Only update if not empty
                     current_data[k] = v
-            
+
             cv.cv_data_json = json.dumps(current_data)
 
     await db.commit()

@@ -4,17 +4,15 @@ Shared test fixtures — test DB, test client, mock services, auth helpers.
 
 from __future__ import annotations
 
-import asyncio
-from typing import AsyncGenerator
+from collections.abc import AsyncGenerator
 
-import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
+from app.auth.security import create_access_token, hash_password
 from app.database import Base, get_db
 from app.main import create_app
-from app.auth.security import create_access_token, hash_password
 from app.models.user import User
 
 # ── In-memory test database ───────────────────────────────────────────────
@@ -41,6 +39,7 @@ async def db_session() -> AsyncGenerator[AsyncSession, None]:
 
 
 from app.middleware.rate_limiter import limiter
+
 
 @pytest_asyncio.fixture
 async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
