@@ -12,17 +12,18 @@ import json
 import logging
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile, File, status
+from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.dependencies import get_current_user
 from app.database import get_db
-from app.middleware.rate_limiter import UPLOAD_LIMIT, TAILOR_LIMIT, limiter
+from app.middleware.rate_limiter import TAILOR_LIMIT, UPLOAD_LIMIT, limiter
 from app.models.cv import CV
 from app.models.generated_file import GeneratedFile
 from app.models.user import User
 from app.schemas.cv import (
+    ClarifyingQuestion,
     ClarifyRequest,
     CvClarifyResponse,
     CvData,
@@ -32,13 +33,12 @@ from app.schemas.cv import (
     TailorRequest,
     TailorResponse,
     TemplateDescriptor,
-    ClarifyingQuestion,
 )
-from app.services.llm_router import check_token_budget
 from app.services.cv_extractor import extract_cv_data
 from app.services.cv_generator import generate_cv_docx
 from app.services.cv_parser import parse_cv_file
 from app.services.file_storage import save_upload
+from app.services.llm_router import check_token_budget
 from app.utils.file_validation import validate_upload
 
 logger = logging.getLogger(__name__)
@@ -51,20 +51,18 @@ async def list_cvs(
     db: AsyncSession = Depends(get_db),
 ):
     """Get all CVs for the current user."""
+    # ⚡ Bolt: Optimize query by explicit column projection to avoid loading large TEXT/JSON columns
     result = await db.execute(
-        select(CV)
+        select(CV.id, CV.original_filename, CV.created_at)
         .where(CV.user_id == user.id)
         .order_by(CV.created_at.desc())
     )
-    cvs = result.scalars().all()
+    cvs = result.all()
     return [
-        {
-            "id": cv.id,
-            "original_filename": cv.original_filename,
-            "created_at": cv.created_at
-        }
+        {"id": cv.id, "original_filename": cv.original_filename, "created_at": cv.created_at}
         for cv in cvs
     ]
+
 
 @router.post("/upload", response_model=CvUploadResponse, status_code=201)
 @limiter.limit(UPLOAD_LIMIT)
@@ -210,6 +208,7 @@ async def tailor_cv(
 
     # Find the job title from the last search (if available)
     from app.models.job_search import JobSearch
+
     search_result = await db.execute(
         select(JobSearch).where(JobSearch.cv_id == cv_id).order_by(JobSearch.created_at.desc())
     )
@@ -244,6 +243,7 @@ async def tailor_cv(
 
 # ── Helpers ────────────────────────────────────────────────────────────────
 
+
 async def _get_user_cv(cv_id: str, user_id: str, db: AsyncSession) -> CV:
     """Get a CV record, ensuring it belongs to the authenticated user."""
     result = await db.execute(select(CV).where(CV.id == cv_id))
@@ -258,7 +258,10 @@ async def _get_user_cv(cv_id: str, user_id: str, db: AsyncSession) -> CV:
     if cv_record.user_id != user_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail={"code": "AUTH_UNAUTHORIZED", "message": "You don't have access to this resource."},
+            detail={
+                "code": "AUTH_UNAUTHORIZED",
+                "message": "You don't have access to this resource.",
+            },
         )
 
     return cv_record
