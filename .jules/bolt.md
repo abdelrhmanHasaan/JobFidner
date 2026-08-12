@@ -1,0 +1,3 @@
+## 2024-08-12 - [Explicit Column Projection for List Views]
+**Learning:** Returning large TEXT/JSON columns in SQLAlchemy queries for list views causes significant memory overhead and database transfer delays. SQLAlchemy's `defer()` can cause issues in async contexts, so explicit column projection (`select(Model.col1, Model.col2)`) combined with `result.all()` (instead of `result.scalars().all()`) is the safest and most effective way to optimize these queries.
+**Action:** Always inspect list endpoints (`get` returning multiple items) to ensure they are only querying the required columns, particularly when models contain large JSON or raw text fields.
